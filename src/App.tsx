@@ -1,31 +1,27 @@
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { SmoothScroll } from './components/SmoothScroll';
 import { Nav } from './components/Nav';
 import { Footer } from './components/Footer';
 import { ForgeCanvas } from './three/ForgeCanvas';
-import { Hero } from './sections/Hero';
-import { About } from './sections/About';
-import { FeaturedWork } from './sections/FeaturedWork';
-import { HowIBuild } from './sections/HowIBuild';
-import { Stack } from './sections/Stack';
-import { Path } from './sections/Path';
-import { Contact } from './sections/Contact';
+import { Home } from './pages/Home';
+import { FitnessCharts } from './pages/FitnessCharts';
+import { FitnessLog } from './pages/FitnessLog';
 
 export default function App() {
   return (
     <SmoothScroll>
-      <a href="#about" className="skip-link mono-label">
+      <a href="#main-content" className="skip-link mono-label">
         Skip to content
       </a>
       <ForgeCanvas />
       <Nav />
-      <main>
-        <Hero />
-        <About />
-        <FeaturedWork />
-        <HowIBuild />
-        <Stack />
-        <Path />
-        <Contact />
+      <main id="main-content">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/fitness" element={<FitnessCharts />} />
+          <Route path="/fitness/log" element={<FitnessLog />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       </main>
       <Footer />
     </SmoothScroll>

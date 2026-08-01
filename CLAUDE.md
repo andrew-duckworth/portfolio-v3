@@ -31,6 +31,7 @@ Before adding any new dependency, check it isn't already solvable with what's in
 - **Scroll → 3D goes through a shared ref, never React state.** A `progressRef` is updated by ScrollTrigger `onUpdate`; the scene reads and lerps it inside `useFrame`. Setting React state per frame is a bug.
 - One component per section. Shaders live in their own files, not inline template strings, wherever practical.
 - Design tokens are shared between DOM (CSS custom properties) and 3D (a TS constants file). They must not drift.
+- **Routing.** `react-router-dom`'s `<BrowserRouter>` wraps the app in `main.tsx`. `ForgeCanvas` and `SmoothScroll` (the Lenis/ScrollTrigger bridge) sit above `<Routes>` in `App.tsx` so neither ever mounts/unmounts on navigation — the canvas keeps rendering and Lenis stays the single scroll authority across every route, not just "/". Route-level page components live in `src/pages/` (one per URL: `/` → `Home`, `/fitness` → `FitnessCharts`, `/fitness/log` → `FitnessLog`); section components stay in `src/sections/` and are composed only inside `src/pages/Home.tsx`. On every route change, `SmoothScroll` resets scroll to the top and force-refreshes `ScrollTrigger` once the new route's `useGSAP` triggers have registered — see the comment in `SmoothScroll.tsx` before changing that effect's timing.
 
 ## Design tokens (source of truth)
 
@@ -77,7 +78,7 @@ The site is ~90% charcoal, ~10% amber. **Amber is a signal colour** — hero cor
 ## Code conventions
 
 - TypeScript strict; no `any` without a written reason. No unused exports.
-- Components PascalCase; hooks `useX`; files match export names. Section components under `src/sections/`, 3D under `src/three/`, shaders under `src/three/shaders/`.
+- Components PascalCase; hooks `useX`; files match export names. Section components under `src/sections/`, route-level page components under `src/pages/`, 3D under `src/three/`, shaders under `src/three/shaders/`.
 - Small, readable components. Extract reusable primitives (masked-reveal text, section wrapper) rather than repeating.
 - Comment the *why* for non-obvious shader math and scroll wiring; skip narrating the obvious.
 
