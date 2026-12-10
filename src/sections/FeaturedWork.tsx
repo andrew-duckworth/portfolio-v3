@@ -203,24 +203,35 @@ export function FeaturedWork() {
 
       // Translate until the last card's right edge sits one gutter from the
       // viewport edge (offsetLeft ≈ the left gutter, so the end is symmetric).
-      const distance = () => track.scrollWidth - window.innerWidth + track.offsetLeft;
-      const scrollTween = gsap.to(track, {
-        x: () => -distance(),
-        // ease none: the track maps 1:1 to scroll (end === distance), and
-        // containerAnimation triggers assume a linear container. Expressive
-        // easing lives in the card reveals instead.
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${distance()}`,
-          pin: true,
-          scrub: true,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-      for (const card of cards) revealCard(card, scrollTween);
+      // Clamped at 0: on very wide viewports (e.g. 3440px ultrawides) the
+      // capped-width cards fit on screen, and an unclamped negative distance
+      // would shove the track *right* by that amount with no pin spacing.
+      const distance = () =>
+        Math.max(0, track.scrollWidth - window.innerWidth + track.offsetLeft);
+
+      if (distance() === 0) {
+        // Everything already fits: a static row with per-card entrances —
+        // pinning to scroll nothing would just be dead scroll.
+        for (const card of cards) revealCard(card);
+      } else {
+        const scrollTween = gsap.to(track, {
+          x: () => -distance(),
+          // ease none: the track maps 1:1 to scroll (end === distance), and
+          // containerAnimation triggers assume a linear container. Expressive
+          // easing lives in the card reveals instead.
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: true,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+        for (const card of cards) revealCard(card, scrollTween);
+      }
 
       // Slight 3D tilt on hover — pointer-driven, so fine pointers only.
       const listeners: Array<[HTMLElement, (e: PointerEvent) => void, () => void]> = [];
